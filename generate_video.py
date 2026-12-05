@@ -392,7 +392,8 @@ def main():
     print(f"total {total:.1f}s")
 
     voice = np.concatenate([read_wav(p) for p in wavs]).astype(np.float32) / 32768.0
-    music = make_music(len(voice) / SR)[: len(voice)]
+    music = make_music(len(voice) / SR + 1)
+    music = np.pad(music, (0, max(0, len(voice) - len(music))))[: len(voice)]
     mix = np.clip(voice + music * 0.07, -1, 1)
     with wave.open("build/mix.wav", "wb") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR)
