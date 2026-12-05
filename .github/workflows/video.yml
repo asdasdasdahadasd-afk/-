@@ -1,0 +1,32 @@
+name: Build Arabic myths video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Install Python packages
+        run: pip install edge-tts arabic-reshaper==3.0.0 python-bidi==0.4.2 pillow numpy
+
+      - name: Build video
+        run: python generate_video.py
+
+      - name: Upload final.mp4
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: final.mp4
